@@ -98,6 +98,18 @@ function queryBool(url: URL, key: string, defaultValue: boolean): boolean {
 // --- Health ---
 
 function handleHealth(_req: Request, _url: URL, store: Store): Response {
+  if (process.env.CLAWMEM_FAST_HEALTH === "true") {
+    return jsonResponse({
+      status: "ok",
+      service: "clawmem",
+      version: "0.2.0",
+      database: store.dbPath,
+      mode: "fast-health",
+      readiness: "process-only",
+      degraded: true,
+    });
+  }
+
   const status = store.getStatus();
   return jsonResponse({
     status: "ok",
@@ -113,6 +125,21 @@ function handleHealth(_req: Request, _url: URL, store: Store): Response {
 // --- Stats ---
 
 function handleStats(_req: Request, _url: URL, store: Store): Response {
+  if (process.env.CLAWMEM_FAST_HEALTH === "true") {
+    return jsonResponse({
+      status: "ok",
+      service: "clawmem",
+      database: store.dbPath,
+      mode: "fast-health",
+      readiness: "process-only",
+      degraded: true,
+      health: {
+        skipped: true,
+        reason: "CLAWMEM_FAST_HEALTH=true",
+      },
+    });
+  }
+
   const status = store.getStatus();
   const health = store.getIndexHealth();
   return jsonResponse({
