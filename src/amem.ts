@@ -582,7 +582,9 @@ If no evolution is needed:
  * For updated documents:
  *   - Refresh memory note only (skip links/evolution to avoid churn)
  *
- * All operations are non-fatal and gated by CLAWMEM_ENABLE_AMEM feature flag.
+ * All operations are non-fatal and opt-in via CLAWMEM_ENABLE_AMEM=true.
+ * Indexing must stay cheap by default: a plain `clawmem update` is often run
+ * from file watchers and must never start a local LLM unexpectedly.
  *
  * @param store - Store instance
  * @param llm - LLM instance
@@ -597,7 +599,7 @@ export async function postIndexEnrich(
 ): Promise<void> {
   try {
     // Check feature flag
-    if (Bun.env.CLAWMEM_ENABLE_AMEM === 'false') {
+    if (Bun.env.CLAWMEM_ENABLE_AMEM !== 'true') {
       return;
     }
 
